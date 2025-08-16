@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRF Prototype: The Rules App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* A simple fade-in animation for screen transitions */
+        .screen {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4 font-sans">
+
+    <div class="bg-white rounded-xl shadow-2xl p-8 md:p-12 w-full max-w-2xl text-center">
+
+        <!-- Initial Welcome Screen -->
+        <div id="start-screen" class="screen">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">The Rules Explorer</h1>
+            <p class="text-gray-600 mb-8">A tool for uncovering your guiding principles.</p>
+            <button id="start-here-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-transform transform hover:scale-105">Start Here</button>
+        </div>
+
+        <!-- Explanation Screen -->
+        <div id="explanation-screen" class="screen hidden text-left">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">The Path to Practical Wisdom</h2>
+            <p class="text-gray-700 mb-4">The goal of this exercise is to help you become a more **integrated, consistent, and coherent agent.** This app focuses on your **Rules**—the "if-then" principles and strategies you use to make decisions.</p>
+            <p class="text-gray-700 mb-4">By understanding your internal rules, you can see if they truly align with your values and goals, helping you act with greater integrity and wisdom.</p>
+            <div class="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-4 rounded-md my-6">
+                <h3 class="font-bold">Your Privacy is Protected</h3>
+                <p>This tool is 100% private. All data you enter is saved **only in your browser** on this computer. It is never sent to a server, and no one else can see it.</p>
+            </div>
+            <div class="text-center">
+                 <button id="continue-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-transform transform hover:scale-105">Continue</button>
+            </div>
+        </div>
+
+        <!-- Session Screen -->
+        <div id="session-screen" class="screen hidden">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Your Session</h1>
+            <p class="text-gray-600 mb-8">You can start a new session or resume your previously saved work for the Rules module.</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button id="start-new-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-transform transform hover:scale-105">Start New Session</button>
+                <button id="resume-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-transform transform hover:scale-105 hidden">Resume Session</button>
+            </div>
+        </div>
+
+        <!-- Domain Input Screen -->
+        <div id="domain-screen" class="screen hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Identify a Moral Challenge</h2>
+            <p class="text-gray-600 mb-6">Describe the same specific challenge you focused on in the Beliefs Explorer. Consistency is key.</p>
+            <input type="text" id="domain-input" class="w-full p-3 border border-gray-300 rounded-lg text-lg focus:ring-2 focus:ring-blue-400 focus:outline-none" placeholder="e.g., Pressure to cheat on an assignment...">
+            <button id="begin-btn" class="mt-6 bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-transform transform hover:scale-105">Begin Analysis</button>
+        </div>
+
+        <!-- Question Screen -->
+        <div id="question-screen" class="screen hidden">
+            <h2 id="question-title" class="text-xl font-bold text-gray-800 mb-2"></h2>
+            <p id="question-text" class="text-gray-700 text-lg mb-6"></p>
+            <textarea id="answer-input" rows="6" class="w-full p-3 border border-gray-300 rounded-lg text-lg focus:ring-2 focus:ring-blue-400 focus:outline-none" placeholder="Your thoughts..."></textarea>
+            <div id="question-hint" class="text-left text-sm text-gray-500 bg-gray-50 p-3 rounded-md mt-4"></div>
+            <div class="mt-6 flex justify-center gap-4">
+                <button id="back-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-transform transform hover:scale-105">Back</button>
+                <button id="next-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-transform transform hover:scale-105">Next</button>
+            </div>
+        </div>
+
+        <!-- Review & Export Screen -->
+        <div id="review-screen" class="screen hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Your Rules Framework</h2>
+            <p class="text-gray-600 mb-6">Review your answers. Copy or download your results to save them permanently.</p>
+            <div id="review-content" class="text-left bg-gray-50 p-4 border border-gray-200 rounded-lg mb-6 whitespace-pre-wrap text-sm"></div>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button id="copy-btn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105">Copy to Clipboard</button>
+                <button id="download-btn" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105">Download File</button>
+            </div>
+             <button id="finish-btn" class="mt-6 bg-gray-700 hover:bg-gray-800 text-white font-bold py-2 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105">Finish & See Next Steps</button>
+        </div>
+
+        <!-- Conclusion Screen -->
+        <div id="conclusion-screen" class="screen hidden text-left">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4 text-center">Next Steps on Your Path</h2>
+            <p class="text-gray-700 mb-4">You have now mapped the **Rules** activated by your specific challenge. This is the second step toward resolving your conflict with wisdom and integrity.</p>
+            <ul class="list-disc list-inside text-gray-700 mb-6 space-y-2">
+                <li>Continue this process by using the other apps to map your **Ontology, Authenticity,** etc. for this same challenge.</li>
+                <li>The **TCF Synthesizer** will then analyze these components to reveal the precise points of tension and coherence in your thinking.</li>
+                <li>By repeating this for different challenges, your **ATCF** will measure your growing capacity for practical wisdom—your "weaver's mastery" at creating a coherent and authentic life.</li>
+            </ul>
+            <div class="text-center">
+                 <button id="start-over-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-transform transform hover:scale-105">Start a New Module</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Local Storage Key ---
+            const STORAGE_KEY = 'prfRulesAppProgress';
+
+            // --- Get references to all HTML elements ---
+            const screens = {
+                start: document.getElementById('start-screen'),
+                explanation: document.getElementById('explanation-screen'),
+                session: document.getElementById('session-screen'),
+                domain: document.getElementById('domain-screen'),
+                question: document.getElementById('question-screen'),
+                review: document.getElementById('review-screen'),
+                conclusion: document.getElementById('conclusion-screen'),
+            };
+
+            const buttons = {
+                startHere: document.getElementById('start-here-btn'),
+                continue: document.getElementById('continue-btn'),
+                startNew: document.getElementById('start-new-btn'),
+                resume: document.getElementById('resume-btn'),
+                begin: document.getElementById('begin-btn'),
+                back: document.getElementById('back-btn'),
+                next: document.getElementById('next-btn'),
+                copy: document.getElementById('copy-btn'),
+                download: document.getElementById('download-btn'),
+                finish: document.getElementById('finish-btn'),
+                startOver: document.getElementById('start-over-btn'),
+            };
+
+            const inputs = {
+                domain: document.getElementById('domain-input'),
+                answer: document.getElementById('answer-input'),
+            };
+
+            const displays = {
+                questionTitle: document.getElementById('question-title'),
+                questionText: document.getElementById('question-text'),
+                questionHint: document.getElementById('question-hint'),
+                reviewContent: document.getElementById('review-content'),
+            };
+
+            // --- Define the questions for the app ---
+            const questions = [
+                // Category 1: Guiding Principles
+                { 
+                    type: "Past", 
+                    text: "What was an important rule you used to follow in this situation that you have since discarded or changed?",
+                    hint: "<strong>Hint:</strong> Think about a principle you once held firmly. For example: 'I used to have a rule to always avoid conflict, but I've changed that.'"
+                },
+                { 
+                    type: "Present", 
+                    text: "What is the most important rule or principle that guides your actions in this situation today?",
+                    hint: "<strong>Hint:</strong> Try phrasing it as an 'If... then...' statement or a core principle. For example: 'If I feel overwhelmed, then my rule is to take a break,' or 'My principle is to always be honest, even when it's difficult.'"
+                },
+                { 
+                    type: "Future", 
+                    text: "What is one rule or principle you aspire to live by more consistently in this situation in the future?",
+                    hint: "<strong>Hint:</strong> This is about your ideal self. For example: 'I aspire to have a rule where I listen more than I speak,' or 'I want my guiding principle to be compassion first.'"
+                },
+                // Category 2: Moral & Ethical Rules
+                { 
+                    type: "Past", 
+                    text: "Can you think of a moral rule in this situation that you saw differently in the past?",
+                    hint: "<strong>Hint:</strong> Reflect on your moral development. For example: 'In the past, I thought it was okay to tell a white lie to spare someone's feelings, but I see that differently now.'"
+                },
+                { 
+                    type: "Present", 
+                    text: "What is a non-negotiable ethical line for you in this situation right now?",
+                    hint: "<strong>Hint:</strong> Think in terms of 'I will never...' or 'I must always...' For example: 'I will never share a secret told in confidence,' or 'I must always stand up for someone being treated unfairly.'"
+                },
+                { 
+                    type: "Future", 
+                    text: "What ethical wisdom do you hope to gain in this domain as you move forward?",
+                    hint: "<strong>Hint:</strong> This is about your growth. For example: 'I hope to learn how to balance justice and mercy,' or 'I want to gain the wisdom to know when to speak up and when to stay silent.'"
+                },
+            ];
+
+            // --- App State ---
+            let currentQuestionIndex = 0;
+            let userDomain = "";
+            let userAnswers = [];
+
+            // --- Local Storage Functions ---
+            const saveProgress = () => {
+                const progress = { userDomain, currentQuestionIndex, userAnswers };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+            };
+
+            const loadProgress = () => {
+                const savedData = localStorage.getItem(STORAGE_KEY);
+                if (savedData) {
+                    return JSON.parse(savedData);
+                }
+                return null;
+            };
+
+            const clearProgress = () => {
+                localStorage.removeItem(STORAGE_KEY);
+            };
+
+            const checkResumeState = () => {
+                const savedData = loadProgress();
+                if (savedData && savedData.userDomain) {
+                    buttons.resume.classList.remove('hidden');
+                } else {
+                    buttons.resume.classList.add('hidden');
+                }
+            };
+
+            // --- Functions to switch between screens ---
+            const showScreen = (screenName) => {
+                Object.values(screens).forEach(screen => screen.classList.add('hidden'));
+                screens[screenName].classList.remove('hidden');
+            };
+
+            // --- Core App Logic ---
+            const startNewSession = () => {
+                const savedData = loadProgress();
+                if (savedData && savedData.userAnswers.length > 0) {
+                    if (confirm("Starting a new session will erase your previously saved progress. Are you sure?")) {
+                        clearProgress();
+                        inputs.domain.value = '';
+                        showScreen('domain');
+                    }
+                } else {
+                    clearProgress();
+                    inputs.domain.value = '';
+                    showScreen('domain');
+                }
+            };
+
+            const resumeSession = () => {
+                const savedData = loadProgress();
+                if (savedData) {
+                    userDomain = savedData.userDomain;
+                    userAnswers = savedData.userAnswers;
+                    currentQuestionIndex = savedData.currentQuestionIndex;
+                    displayQuestion();
+                }
+            };
+
+            const startQuiz = () => {
+                userDomain = inputs.domain.value.trim();
+                if (userDomain === "") {
+                    showMessage("Please describe your challenge to continue.");
+                    return;
+                }
+                currentQuestionIndex = 0;
+                userAnswers = [];
+                saveProgress();
+                displayQuestion();
+            };
+
+            const displayQuestion = () => {
+                if (currentQuestionIndex < questions.length) {
+                    const question = questions[currentQuestionIndex];
+                    displays.questionTitle.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+                    displays.questionText.textContent = question.text.replace(/__DOMAIN__/g, `this situation with "${userDomain}"`);
+                    displays.questionHint.innerHTML = question.hint; // Use innerHTML to render the <strong> tag
+                    
+                    const existingAnswer = userAnswers[currentQuestionIndex];
+                    inputs.answer.value = existingAnswer ? existingAnswer.answer : "";
+                    
+                    buttons.back.classList.toggle('hidden', currentQuestionIndex === 0);
+
+                    showScreen('question');
+                    inputs.answer.focus();
+                } else {
+                    displayReview();
+                }
+            };
+
+            const nextQuestion = () => {
+                const answer = inputs.answer.value.trim();
+                userAnswers[currentQuestionIndex] = { question: displays.questionText.textContent, answer: answer };
+                currentQuestionIndex++;
+                saveProgress();
+                displayQuestion();
+            };
+
+            const previousQuestion = () => {
+                if (currentQuestionIndex > 0) {
+                    const answer = inputs.answer.value.trim();
+                    userAnswers[currentQuestionIndex] = { question: displays.questionText.textContent, answer: answer };
+                    currentQuestionIndex--;
+                    saveProgress();
+                    displayQuestion();
+                }
+            };
+            
+            const displayReview = () => {
+                let reviewText = `--- Rules File ---\n`;
+                reviewText += `Challenge: ${userDomain}\n`;
+                reviewText += `Timestamp: ${new Date().toISOString()}\n\n`;
+
+                userAnswers.forEach((item, index) => {
+                    reviewText += `## Question ${index + 1} ##\nQ: ${item.question}\nA: ${item.answer}\n\n`;
+                });
+
+                displays.reviewContent.textContent = reviewText;
+                showScreen('review');
+            };
+
+            // --- Export Functions ---
+            const copyToClipboard = () => {
+                const textArea = document.createElement("textarea");
+                textArea.value = displays.reviewContent.textContent;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showMessage("Results copied to clipboard!");
+                } catch (err) {
+                    showMessage("Failed to copy. Please try again.");
+                }
+                document.body.removeChild(textArea);
+            };
+
+            const downloadFile = () => {
+                const textToSave = displays.reviewContent.textContent;
+                const blob = new Blob([textToSave], { type: "text/plain" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.style.display = 'none';
+                a.href = url;
+                a.download = `${userDomain.replace(/\s+/g, '-')}_Rules.txt`;
+                document.body.appendChild(a);
+                a.click();
+                URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            };
+
+            // --- Utility: A simple, non-blocking message box ---
+            const showMessage = (message) => {
+                const messageBox = document.createElement('div');
+                messageBox.textContent = message;
+                messageBox.style.position = 'fixed';
+                messageBox.style.top = '20px';
+                messageBox.style.left = '50%';
+                messageBox.style.transform = 'translateX(-50%)';
+                messageBox.style.backgroundColor = '#333';
+                messageBox.style.color = 'white';
+                messageBox.style.padding = '10px 20px';
+                messageBox.style.borderRadius = '8px';
+                messageBox.style.zIndex = '1000';
+                messageBox.style.opacity = '0';
+                messageBox.style.transition = 'opacity 0.5s';
+                document.body.appendChild(messageBox);
+
+                setTimeout(() => { messageBox.style.opacity = '1'; }, 10);
+                setTimeout(() => {
+                    messageBox.style.opacity = '0';
+                    setTimeout(() => { document.body.removeChild(messageBox); }, 500);
+                }, 3000);
+            };
+
+            // --- Event Listeners ---
+            buttons.startHere.addEventListener('click', () => showScreen('explanation'));
+            buttons.continue.addEventListener('click', () => {
+                showScreen('session');
+                checkResumeState();
+            });
+            buttons.startNew.addEventListener('click', startNewSession);
+            buttons.resume.addEventListener('click', resumeSession);
+            buttons.begin.addEventListener('click', startQuiz);
+            buttons.back.addEventListener('click', previousQuestion);
+            buttons.next.addEventListener('click', nextQuestion);
+            buttons.copy.addEventListener('click', copyToClipboard);
+            buttons.download.addEventListener('click', downloadFile);
+            buttons.finish.addEventListener('click', () => showScreen('conclusion'));
+            buttons.startOver.addEventListener('click', () => {
+                clearProgress();
+                showScreen('start');
+            });
+            
+            // --- Initial Load ---
+            showScreen('start');
+        });
+    </script>
+</body>
+</html>
